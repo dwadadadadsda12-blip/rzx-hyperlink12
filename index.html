@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Hider</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0d1117;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .panel {
+      width: 430px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 0 20px rgba(88,166,255,0.12);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #58a6ff;
+      margin-bottom: 20px;
+    }
+
+    .steps {
+      color: #c9d1d9;
+      line-height: 1.8;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .main-btn {
+      background: linear-gradient(90deg, #5865f2, #7b61ff);
+      color: white;
+    }
+
+    .main-btn:hover,
+    .copy-btn:hover,
+    .cancel-btn:hover,
+    .submit-btn:hover {
+      transform: scale(1.02);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      width: 430px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 25px;
+    }
+
+    .modal-box h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #58a6ff;
+    }
+
+    .warning {
+      background: rgba(255,196,0,0.08);
+      border: 1px solid rgba(240,185,11,0.4);
+      color: #f0b90b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      color: white;
+      margin-bottom: 15px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .cancel-btn {
+      background: #30363d;
+      color: white;
+    }
+
+    .submit-btn {
+      background: linear-gradient(90deg, #5865f2, #7b61ff);
+      color: white;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      display: none;
+      padding: 16px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .result-link {
+      margin: 12px 0;
+      word-break: break-all;
+      font-size: 15px;
+    }
+
+    .result-link a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+
+    .copy-btn {
+      background: #238636;
+      color: white;
+      margin-top: 10px;
+    }
+
+    .success {
+      margin-top: 10px;
+      color: #3fb950;
+      font-size: 14px;
+    }
+
+    .error {
+      color: #ff6b6b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <div class="title">🔗 LINK HIDER</div>
+
+    <div class="steps">
+      1️⃣ Clique em CREATE HYPERLINK<br>
+      2️⃣ Cole seu link<br>
+      3️⃣ Gere link via is.gd<br>
+      4️⃣ Copie e compartilhe
+    </div>
+
+    <button class="main-btn" onclick="openModal()">CREATE HYPERLINK</button>
+
+    <div class="result-box" id="resultBox">
+      <h3>🔗 LINK GERADO</h3>
+
+      <div class="result-link" id="result"></div>
+
+      <button class="copy-btn" onclick="copyLink()">COPIAR LINK</button>
+
+      <div class="success" id="successMsg"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <h2>CREATE HYPERLINK</h2>
+
+      <div class="warning">
+        ⚠️ Insira um link válido com https://
+      </div>
+
+      <input type="url" id="linkInput" placeholder="https://www.roblox.com/..." />
+
+      <div class="actions">
+        <button class="cancel-btn" onclick="closeModal()">Cancelar</button>
+        <button class="submit-btn" onclick="generateLink()">Gerar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let generatedLink = "";
+
+    function openModal() {
+      document.getElementById("modal").style.display = "flex";
+      document.getElementById("successMsg").innerText = "";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    async function generateLink() {
+      const link = document.getElementById("linkInput").value.trim();
+
+      if (!link.startsWith("http://") && !link.startsWith("https://")) {
+        alert("Insira um link válido com http:// ou https://");
+        return;
+      }
+
+      try {
+        const apiURL = `https://is.gd/create.php?format=json&url=${encodeURIComponent(link)}`;
+
+        const response = await fetch(
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(apiURL)}`
+        );
+
+        if (!response.ok) {
+          throw new Error("Falha na API");
+        }
+
+        const data = await response.json();
+
+        if (!data.shorturl) {
+          throw new Error("Erro ao gerar");
+        }
+
+        generatedLink = data.shorturl;
+
+        document.getElementById("result").innerHTML =
+          `<a href="${generatedLink}" target="_blank">${generatedLink}</a>`;
+
+        document.getElementById("resultBox").style.display = "block";
+
+        document.getElementById("successMsg").innerText =
+          "✅ Link gerado com sucesso.";
+
+        document.getElementById("successMsg").className = "success";
+
+        closeModal();
+
+        document.getElementById("linkInput").value = "";
+
+      } catch (error) {
+        document.getElementById("successMsg").innerText =
+          "❌ Erro ao gerar link. Tente novamente.";
+
+        document.getElementById("successMsg").className =
+          "success error";
+
+        alert("Erro ao gerar link.");
+      }
+    }
+
+    async function copyLink() {
+      if (!generatedLink) return;
+
+      try {
+        await navigator.clipboard.writeText(generatedLink);
+
+        document.getElementById("successMsg").innerText =
+          "📋 Link copiado para a área de transferência.";
+
+        document.getElementById("successMsg").className = "success";
+
+      } catch {
+        alert("Erro ao copiar.");
+      }
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById("modal");
+
+      if (event.target === modal) {
+        closeModal();
+      }
+    };
+  </script>
+
+</body>
+</html>
